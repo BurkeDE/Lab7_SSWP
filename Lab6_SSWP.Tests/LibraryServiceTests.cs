@@ -41,7 +41,7 @@ public class LibraryServiceTests
         var service = folder.CreateService();
         service.ReadBooks();
         Assert.AreEqual(1, service.Books.Count);
-        Assert.AreEqual("Dune", service.Books[0].Title);
+        Assert.AreEqual("Wrong Title", service.Books[0].Title);
     }
 
     [TestMethod]
