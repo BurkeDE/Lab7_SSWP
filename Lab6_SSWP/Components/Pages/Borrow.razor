@@ -1,0 +1,45 @@
+@page "/borrow"
+@using Lab6_SSWP.Services
+@inject LibraryService Library
+<h1>Borrow and Return Books</h1>
+<h3>Borrow a Book</h3>
+<div class="mb-3"><label>User</label><select class="form-select" @bind="userId">
+<option value="0">Choose a user</option>
+@foreach (var user in Library.Users.OrderBy(u => u.Name)) { <option value="@user.Id">@user.Name</option> }
+</select></div>
+<div class="mb-3"><label>Available Book</label><select class="form-select" @bind="bookId">
+<option value="0">Choose a book</option>
+@foreach (var book in Library.Books.OrderBy(b => b.Title)) { <option value="@book.Id">@book.Title - @book.Author (ID @book.Id)</option> }
+</select></div>
+<button class="btn btn-primary" @onclick="BorrowBook">Borrow Book</button>
+@if (!string.IsNullOrEmpty(message)) { <p class="mt-2">@message</p> }
+<h3 class="mt-4">Borrowed Books</h3>
+@foreach (var entry in Library.BorrowedBooks.ToList())
+{
+    var user = Library.Users.FirstOrDefault(u => u.Id == entry.Key);
+    <h5>@(user?.Name ?? "Unknown User")</h5>
+    <table class="table"><tbody>
+    @for (int i = 0; i < entry.Value.Count; i++)
+    {
+        var index = i;
+        var book = entry.Value[i];
+        <tr><td>@book.Title by @book.Author</td><td>
+        <button class="btn btn-sm btn-success" @onclick="() => ReturnBook(entry.Key, index)">Return</button>
+        </td></tr>
+    }
+    </tbody></table>
+}
+@code {
+    private int userId, bookId;
+    private string message = "";
+    private void BorrowBook()
+    {
+        try { Library.BorrowBook(userId, bookId); bookId = 0; message = "Book borrowed."; }
+        catch (InvalidOperationException ex) { message = ex.Message; }
+    }
+    private void ReturnBook(int id, int index)
+    {
+        try { Library.ReturnBook(id, index); message = "Book returned."; }
+        catch (InvalidOperationException ex) { message = ex.Message; }
+    }
+}

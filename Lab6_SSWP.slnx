@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Lab6_SSWP/Lab6_SSWP.csproj" />
+  <Project Path="Lab6_SSWP.Tests/Lab6_SSWP.Tests.csproj" />
+</Solution>

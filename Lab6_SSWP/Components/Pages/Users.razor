@@ -1,0 +1,42 @@
+@page "/users"
+@using Lab6_SSWP.Models
+@using Lab6_SSWP.Services
+@inject LibraryService Library
+
+<h1>Manage Users</h1>
+<h3>@(editingId == 0 ? "Add User" : "Edit User")</h3>
+<div class="mb-3"><label>Name</label><input class="form-control" @bind="name" /></div>
+<div class="mb-3"><label>Email</label><input class="form-control" @bind="email" /></div>
+<button class="btn btn-primary" @onclick="Save">Save User</button>
+<button class="btn btn-secondary ms-2" @onclick="Clear">Cancel</button>
+@if (!string.IsNullOrEmpty(message)) { <p class="mt-2">@message</p> }
+<h3 class="mt-4">Users</h3>
+<table class="table"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th></th></tr></thead>
+<tbody>
+@foreach (var user in Library.Users.OrderBy(u => u.Id).ToList())
+{
+    <tr><td>@user.Id</td><td>@user.Name</td><td>@user.Email</td>
+    <td><button class="btn btn-sm btn-warning" @onclick="() => Edit(user)">Edit</button>
+    <button class="btn btn-sm btn-danger ms-1" @onclick="() => Delete(user.Id)">Delete</button></td></tr>
+}
+</tbody></table>
+@code {
+    private int editingId;
+    private string name = "", email = "", message = "";
+    private void Save()
+    {
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email))
+        { message = "Fill in both fields."; return; }
+        if (editingId == 0) Library.AddUser(name, email);
+        else Library.EditUser(editingId, name, email);
+        Clear(); message = "User saved.";
+    }
+    private void Edit(User user)
+    { editingId = user.Id; name = user.Name; email = user.Email; message = ""; }
+    private void Delete(int id)
+    {
+        try { Library.DeleteUser(id); Clear(); message = "User deleted."; }
+        catch (InvalidOperationException ex) { message = ex.Message; }
+    }
+    private void Clear() { editingId = 0; name = email = ""; message = ""; }
+}

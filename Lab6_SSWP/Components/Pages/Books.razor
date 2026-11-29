@@ -1,0 +1,41 @@
+@page "/books"
+@using Lab6_SSWP.Models
+@using Lab6_SSWP.Services
+@inject LibraryService Library
+
+<h1>Manage Books</h1>
+<h3>@(editingId == 0 ? "Add Book" : "Edit Book")</h3>
+<div class="mb-3"><label>Title</label><input class="form-control" @bind="title" /></div>
+<div class="mb-3"><label>Author</label><input class="form-control" @bind="author" /></div>
+<div class="mb-3"><label>ISBN</label><input class="form-control" @bind="isbn" /></div>
+<button class="btn btn-primary" @onclick="Save">Save Book</button>
+<button class="btn btn-secondary ms-2" @onclick="Clear">Cancel</button>
+@if (!string.IsNullOrEmpty(message)) { <p class="mt-2">@message</p> }
+<h3 class="mt-4">Books</h3>
+<table class="table"><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th></th></tr></thead>
+<tbody>
+@foreach (var book in Library.Books.OrderBy(b => b.Id).ToList())
+{
+    <tr><td>@book.Id</td><td>@book.Title</td><td>@book.Author</td><td>@book.ISBN</td>
+    <td><button class="btn btn-sm btn-warning" @onclick="() => Edit(book)">Edit</button>
+    <button class="btn btn-sm btn-danger ms-1" @onclick="() => Delete(book.Id)">Delete</button></td></tr>
+}
+</tbody></table>
+@code {
+    private int editingId;
+    private string title = "", author = "", isbn = "", message = "";
+    private void Save()
+    {
+        if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(author) || string.IsNullOrWhiteSpace(isbn))
+        { message = "Fill in all fields."; return; }
+        if (editingId == 0) Library.AddBook(title, author, isbn);
+        else Library.EditBook(editingId, title, author, isbn);
+        Clear(); message = "Book saved.";
+    }
+    private void Edit(Book book)
+    { editingId = book.Id; title = book.Title; author = book.Author; isbn = book.ISBN; message = ""; }
+    private void Delete(int id)
+    { Library.DeleteBook(id); Clear(); message = "Book deleted."; }
+    private void Clear()
+    { editingId = 0; title = author = isbn = ""; message = ""; }
+}
